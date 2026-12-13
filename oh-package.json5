@@ -1,0 +1,11 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "mjhl",
+  "version": "1.0.0",
+  "description": "EMCL - EMCL Harmony Launcher for HarmonyOS",
+  "main": "",
+  "author": "EMCL",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

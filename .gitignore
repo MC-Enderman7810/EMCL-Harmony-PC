@@ -1,0 +1,8 @@
+﻿.hvigor/
+.idea/
+build/
+entry/build/
+entry/.cxx/
+*.log
+*.hap
+*.app

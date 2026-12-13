@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "EMCL Harmony PC 主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "EMCL Harmony PC"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "EMCL PC"
+    }
+  ]
+}

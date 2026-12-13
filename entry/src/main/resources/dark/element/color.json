@@ -1,0 +1,64 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#121212"
+    },
+    {
+      "name": "pcl_primary",
+      "value": "#4C9BE8"
+    },
+    {
+      "name": "pcl_primary_pressed",
+      "value": "#3A7FC0"
+    },
+    {
+      "name": "pcl_primary_light",
+      "value": "#14263A"
+    },
+    {
+      "name": "pcl_bg",
+      "value": "#121212"
+    },
+    {
+      "name": "pcl_card",
+      "value": "#1F1F1F"
+    },
+    {
+      "name": "pcl_rail",
+      "value": "#181818"
+    },
+    {
+      "name": "pcl_text_primary",
+      "value": "#ECECEC"
+    },
+    {
+      "name": "pcl_text_secondary",
+      "value": "#A0A0A0"
+    },
+    {
+      "name": "pcl_text_hint",
+      "value": "#6E6E6E"
+    },
+    {
+      "name": "pcl_divider",
+      "value": "#2E2E2E"
+    },
+    {
+      "name": "pcl_input",
+      "value": "#262626"
+    },
+    {
+      "name": "pcl_warn",
+      "value": "#E0A21A"
+    },
+    {
+      "name": "pcl_error",
+      "value": "#E86A6A"
+    },
+    {
+      "name": "pcl_on_primary",
+      "value": "#06121F"
+    }
+  ]
+}
