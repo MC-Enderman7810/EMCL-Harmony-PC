@@ -1,7 +1,12 @@
 import { MinecraftService } from './MinecraftService';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { Downloads } from './Downloads';
 import { Http, HttpResult } from './Http';
 import { VersionMeta } from './VersionMeta';
+import { Modrinth } from './Modrinth';
+import { ContentManager } from './ContentManager';
+import { KIND_MOD, ModVersion, ModVersionFile } from '../model/ContentTypes';
+import { TASK_RUNNING, TASK_DONE, TASK_FAILED } from '../model/Types';
 
 /** Fabric Meta API 返回的加载器信息 */
 export interface FabricLoaderInfo {
@@ -90,5 +95,76 @@ export class FabricInstaller {
     MinecraftService.ensureDir(dir);
     Downloads.writeText(dir + '/' + id + '.json', res.body);
     return id;
+  }
+
+  /**
+   * Fabric API 与 Fabric 加载器配套。安装器只负责加载器，Fabric API 是独立模组，
+   * 这里复用 Modrinth 拉取与 MC 版本 / fabric 匹配的主文件，并校验 CDN 域名。
+   * 目标 mods 下已有 fabric-api jar（含禁用态）时直接跳过，避免重复下载。
+   */
+  static async ensureApi(mcVersion: string, gameDir: string): Promise<string> {
+    const taskId: string = 'fabric-api_' + mcVersion;
+    const existing: string = FabricInstaller.findApiMod(gameDir);
+    if (existing.length > 0) {
+      Downloads.upsert(taskId, 'Fabric API', '', gameDir + '/mods', 1, 1, TASK_DONE, 'Fabric API 已存在：' + existing);
+      return 'Fabric API 已存在：' + existing;
+    }
+    Downloads.upsert(taskId, 'Fabric API', '', gameDir + '/mods', 0, 0, TASK_RUNNING, '查询 Fabric API');
+    let versions: ModVersion[] = [];
+    try {
+      versions = await Modrinth.versions('fabric-api', mcVersion, 'fabric');
+    } catch (e) {
+      versions = [];
+    }
+    if (versions.length === 0) {
+      versions = await Modrinth.versions('fabric-api', mcVersion, '');
+    }
+    if (versions.length === 0) {
+      Downloads.upsert(taskId, 'Fabric API', '', gameDir + '/mods', 0, 0, TASK_FAILED, '没有适配该版本的 Fabric API');
+      throw new Error('没有适配 ' + mcVersion + ' 的 Fabric API');
+    }
+    const file: ModVersionFile | undefined = Modrinth.pickFile(versions[0]);
+    if (file === undefined) {
+      Downloads.upsert(taskId, 'Fabric API', '', gameDir + '/mods', 0, 0, TASK_FAILED, 'Fabric API 没有可下载文件');
+      throw new Error('Fabric API 没有可下载文件');
+    }
+    if (!Modrinth.isTrusted(file.url)) {
+      Downloads.upsert(taskId, 'Fabric API', '', gameDir + '/mods', 0, 0, TASK_FAILED, '下载地址不在可信范围');
+      throw new Error('Fabric API 下载地址不在可信范围，已拒绝');
+    }
+    const target: string = ContentManager.prepareTarget(KIND_MOD, gameDir, file.filename);
+    Downloads.upsert(taskId, 'Fabric API', file.url, target, 0, 0, TASK_RUNNING, '下载 ' + file.filename);
+    try {
+      const bytes: number = await Downloads.downloadToFile(file.url, target);
+      Downloads.upsert(taskId, 'Fabric API', file.url, target, 1, 1, TASK_DONE,
+        '完成，' + Math.round(bytes / 1024) + ' KB');
+      return 'Fabric API 已下载：' + file.filename;
+    } catch (e) {
+      const err: Error = e as Error;
+      Downloads.upsert(taskId, 'Fabric API', file.url, target, 0, 0, TASK_FAILED, err.message);
+      throw new Error('Fabric API 下载失败：' + err.message);
+    }
+  }
+
+  private static findApiMod(gameDir: string): string {
+    const mods: string = gameDir + '/mods';
+    if (!MinecraftService.exists(mods)) {
+      return '';
+    }
+    let names: string[] = [];
+    try {
+      names = fs.listFileSync(mods);
+    } catch (e) {
+      return '';
+    }
+    for (let i = 0; i < names.length; i++) {
+      const lower: string = names[i].toLowerCase();
+      if (lower.indexOf('fabric-api') >= 0 || lower.indexOf('fabric_api') >= 0) {
+        if (lower.endsWith('.jar') || lower.endsWith('.jar.disabled')) {
+          return names[i];
+        }
+      }
+    }
+    return '';
   }
 }

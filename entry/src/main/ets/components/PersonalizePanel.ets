@@ -5,6 +5,7 @@ import { PclCard, PclSectionTitle } from '../components/Widgets';
 import { Theme, AccentPreset, K_ACCENT } from '../utils/Theme';
 import { HolidayPresetOption, holidayPresets } from '../model/Holiday';
 import { Toast } from '../utils/Toast';
+import { BackgroundStore } from '../service/BackgroundStore';
 
 /**
  * 个性化面板：主题色 + 深浅色模式。
@@ -32,6 +33,33 @@ export struct PersonalizePanel {
     await Core.patchSettings((s: Settings) => {
       s.colorMode = mode;
     });
+  }
+
+  private async pickBackground(): Promise<void> {
+    const ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      const path: string = await BackgroundStore.pick(ctx);
+      if (path.length === 0) {
+        return;
+      }
+      const old: string = this.settings.customBackground;
+      await Core.patchSettings((s: Settings) => {
+        s.customBackground = path;
+      });
+      BackgroundStore.remove(old);
+      Toast.show(this.getUIContext(), '首页背景已更新');
+    } catch (e) {
+      Toast.show(this.getUIContext(), (e as Error).message);
+    }
+  }
+
+  private async clearBackground(): Promise<void> {
+    const old: string = this.settings.customBackground;
+    await Core.patchSettings((s: Settings) => {
+      s.customBackground = '';
+    });
+    BackgroundStore.remove(old);
+    Toast.show(this.getUIContext(), '已恢复节日图片');
   }
 
   @Builder
@@ -169,6 +197,48 @@ export struct PersonalizePanel {
           .rowsGap(6)
           .width('100%')
           Text('图片来自 Pexels，仅保存在应用资源中，不会上传网络。公祭日自动使用素色黑白样式。')
+            .fontSize(9)
+            .lineHeight(14)
+            .fontColor($r('app.color.pcl_text_hint'))
+            .width('100%')
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+      }
+
+
+      PclCard() {
+        Column({ space: 10 }) {
+          PclSectionTitle({ title: '自定义首页背景', subtitle: '从相册选择本地图片，仅保存在本机' })
+          Row({ space: 8 }) {
+            Button('选择本地图片')
+              .type(ButtonType.Normal)
+              .height(36)
+              .borderRadius(9)
+              .fontSize(12)
+              .backgroundColor(Theme.accent())
+              .fontColor(Theme.onAccent())
+              .onClick(() => {
+                this.pickBackground();
+              })
+            if (this.settings.customBackground.length > 0) {
+              Button('恢复节日图片')
+                .type(ButtonType.Normal)
+                .height(36)
+                .borderRadius(9)
+                .fontSize(12)
+                .backgroundColor($r('app.color.pcl_input'))
+                .fontColor($r('app.color.pcl_text_primary'))
+                .onClick(() => {
+                  this.clearBackground();
+                })
+            }
+            Blank()
+          }
+          .width('100%')
+          Text(this.settings.customBackground.length > 0
+            ? '当前使用自定义图片；首页优先显示它，删除后回到节日图片。'
+            : '未选择自定义图片，首页使用上方节日主页图片预设。')
             .fontSize(9)
             .lineHeight(14)
             .fontColor($r('app.color.pcl_text_hint'))

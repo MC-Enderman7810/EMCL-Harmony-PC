@@ -48,7 +48,8 @@ export class Store {
       accent: '#2F7FD1',
       colorMode: 'follow',
       isolationMode: false,
-      holidayPreset: 'auto'
+      holidayPreset: 'auto',
+      customBackground: ''
     };
     return s;
   }
@@ -80,7 +81,8 @@ export class Store {
           : fallback.accent,
         colorMode: parsed.colorMode !== undefined ? parsed.colorMode : fallback.colorMode,
         isolationMode: parsed.isolationMode !== undefined ? parsed.isolationMode : false,
-        holidayPreset: parsed.holidayPreset !== undefined ? parsed.holidayPreset : 'auto'
+        holidayPreset: parsed.holidayPreset !== undefined ? parsed.holidayPreset : 'auto',
+        customBackground: parsed.customBackground !== undefined ? parsed.customBackground : ''
       };
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'loadSettings parse failed');

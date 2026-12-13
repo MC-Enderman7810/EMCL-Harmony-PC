@@ -146,6 +146,11 @@ export struct HomeView {
     Core.put(K_PAGE, page);
   }
 
+
+  private homeRawfile(): string {
+    const h: HolidayInfo | undefined = currentHoliday(new Date());
+    return presetImage(this.settings.holidayPreset, h);
+  }
   @Builder
   statCard(value: string, label: string) {
     Column() {
@@ -194,6 +199,20 @@ export struct HomeView {
   build() {
     Scroll() {
       Column({ space: 12 }) {
+        if (this.settings.customBackground.length > 0) {
+          Image('file://' + this.settings.customBackground)
+            .width('100%')
+            .height(150)
+            .objectFit(ImageFit.Cover)
+            .borderRadius(16)
+        } else if (this.homeRawfile().length > 0) {
+          Image($rawfile(this.homeRawfile()))
+            .width('100%')
+            .height(150)
+            .objectFit(ImageFit.Cover)
+            .borderRadius(16)
+        }
+
         // ---------- 启动区 ----------
         Column() {
           Row() {

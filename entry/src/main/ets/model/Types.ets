@@ -84,6 +84,8 @@ export interface Settings {
   isolationMode: boolean;
   /** 节日主页图片预设：auto / default / 具体节日 id */
   holidayPreset: string;
+  /** 自定义首页背景图（应用私有目录绝对路径，空表示不用） */
+  customBackground: string;
 }
 
 /** 在线版本速览 */
@@ -273,7 +275,8 @@ export function emptySettings(): Settings {
     accent: '#2F7FD1',
     colorMode: 'follow',
     isolationMode: false,
-    holidayPreset: 'auto'
+    holidayPreset: 'auto',
+    customBackground: ''
   };
   return s;
 }

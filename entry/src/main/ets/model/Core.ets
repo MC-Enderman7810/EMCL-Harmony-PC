@@ -168,7 +168,8 @@ export class Core {
       accent: old.accent,
       colorMode: old.colorMode,
       isolationMode: old.isolationMode,
-      holidayPreset: old.holidayPreset
+      holidayPreset: old.holidayPreset,
+      customBackground: old.customBackground
     };
     mutate(next);
     Core.put(K_SETTINGS, next);

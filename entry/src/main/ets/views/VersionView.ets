@@ -10,6 +10,7 @@ import { VersionLoader } from '../service/VersionLoader';
 import { FabricInstaller } from '../service/FabricInstaller';
 import { ModpackInstaller } from '../service/ModpackInstaller';
 import { ForgeInstaller, ForgeInstallResult } from '../service/ForgeInstaller';
+import { OptiFineInstaller } from '../service/OptiFineInstaller';
 import { NeoForgeInstaller, NeoForgeInstallResult } from '../service/NeoForgeInstaller';
 import { IntegrityChecker, CheckReport } from '../service/IntegrityChecker';
 import { common } from '@kit.AbilityKit';
@@ -99,8 +100,14 @@ export struct VersionView {
       const newId: string = await FabricInstaller.installStable(v.id, this.settings.gameDir);
       Toast.show(this.getUIContext(), '已写入 ' + newId + '，开始补齐库文件');
       await VersionInstaller.fillLibraries(newId, this.settings.gameDir);
+      let apiMessage: string = '';
+      try {
+        apiMessage = await FabricInstaller.ensureApi(v.id, this.settings.gameDir);
+      } catch (e) {
+        apiMessage = (e as Error).message;
+      }
       await Core.scanInstalled();
-      Toast.show(this.getUIContext(), newId + ' 安装结束，见下载页');
+      Toast.show(this.getUIContext(), newId + ' installed' + (apiMessage.length > 0 ? '; ' + apiMessage : ''));
     } catch (e) {
       const err: Error = e as Error;
       Toast.show(this.getUIContext(), err.message);
@@ -134,7 +141,13 @@ export struct VersionView {
       const r: ForgeInstallResult = await ForgeInstaller.install(v.id, this.settings.gameDir);
       await Core.scanInstalled();
       if (r.status === 'complete') {
-        Toast.show(this.getUIContext(), r.message);
+        let optiMessage: string = '';
+        try {
+          optiMessage = await OptiFineInstaller.ensureForgeMod(v.id, this.settings.gameDir);
+        } catch (e) {
+          optiMessage = (e as Error).message;
+        }
+        Toast.show(this.getUIContext(), r.message + (optiMessage.length > 0 ? '; ' + optiMessage : ''));
         return;
       }
       this.getUIContext().showAlertDialog({
